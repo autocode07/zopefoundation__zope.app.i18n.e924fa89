@@ -44,11 +44,10 @@ class TranslationDomain(BTreeContainer, SimpleTranslationDomain, Contained):
         self.domain = '<domain not activated>'
 
     def _registerMessageCatalog(self, language, catalog_name):
-        if language not in self._catalogs.keys():
+        """TODO: Implement this function"""
+        if language not in self._catalogs:
             self._catalogs[language] = []
-
-        mc = self._catalogs[language]
-        mc.append(catalog_name)
+        self._catalogs[language].append(catalog_name)
 
     def _unregisterMessageCatalog(self, language, catalog_name):
         self._catalogs[language].remove(catalog_name)
