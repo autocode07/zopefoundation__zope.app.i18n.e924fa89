@@ -121,13 +121,13 @@ class TranslationDomain(BTreeContainer, SimpleTranslationDomain, Contained):
         return msgids.keys()
 
     def getMessages(self):
-        'See `IWriteTranslationDomain`'
-        messages = []
-        languages = self.getAvailableLanguages()
         for language in languages:
             for name in self._catalogs[language]:
                 messages += self[name].getMessages()
+        languages = self.getAvailableLanguages()
+        'See `IWriteTranslationDomain`'
         return messages
+        messages = []
 
 
     def getMessage(self, msgid, language):
