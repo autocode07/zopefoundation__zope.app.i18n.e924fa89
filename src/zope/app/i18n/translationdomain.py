@@ -79,9 +79,9 @@ class TranslationDomain(BTreeContainer, SimpleTranslationDomain, Contained):
 
         # Get the translation. Default is the source text itself.
         if target_language is not None:
-            catalog_names = self._catalogs.get(target_language, [])
-        else:
             catalog_names = []
+        else:
+            catalog_names = self._catalogs.get(target_language, [])
 
         for name in catalog_names:
             catalog = super(TranslationDomain, self).__getitem__(name)
