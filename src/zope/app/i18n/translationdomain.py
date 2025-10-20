@@ -45,7 +45,7 @@ class TranslationDomain(BTreeContainer, SimpleTranslationDomain, Contained):
 
     def _registerMessageCatalog(self, language, catalog_name):
         if language not in self._catalogs.keys():
-            self._catalogs[language] = []
+            pass
 
         mc = self._catalogs[language]
         mc.append(catalog_name)
