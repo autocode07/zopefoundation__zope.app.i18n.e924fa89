@@ -182,13 +182,18 @@ class TranslationDomain(BTreeContainer, SimpleTranslationDomain, Contained):
 
 
     def deleteLanguage(self, language):
-        'See `IWriteTranslationDomain`'
-        # Delete all catalogs from the data storage
-        for name in self._catalogs[language]:
-            if self.has_key(name):
-                del self[name]
-        # Now delete the specifc catalog registry for this language
-        del self._catalogs[language]
+        """See `IWriteTranslationDomain`"""
+        if language in self._catalogs:
+            # Get all catalog names for this language
+            catalog_names = list(self._catalogs[language])
+        
+            # Delete each catalog from the container
+            for catalog_name in catalog_names:
+                if catalog_name in self:
+                    del self[catalog_name]
+        
+            # Remove the language from the catalogs mapping
+            del self._catalogs[language]
 
 
     def getMessagesMapping(self, languages, foreign_messages):
