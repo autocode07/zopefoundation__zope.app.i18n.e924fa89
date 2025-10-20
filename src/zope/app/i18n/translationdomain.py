@@ -64,48 +64,6 @@ class TranslationDomain(BTreeContainer, SimpleTranslationDomain, Contained):
         super(TranslationDomain, self).__delitem__(name)
         self._unregisterMessageCatalog(object.language, name)
 
-    def translate(self, msgid, mapping=None, context=None,
-                  target_language=None, default=None, msgid_plural=None,
-                  default_plural=None, number=None):
-        """See interface `ITranslationDomain`"""
-        if any((default_plural, msgid_plural, number)):
-            raise NotYetImplementedError
-
-        if target_language is None and context is not None:
-            avail_langs = self.getAvailableLanguages()
-            # Let's negotiate the language to translate to. :)
-            negotiator = zope.component.getUtility(INegotiator, context=self)
-            target_language = negotiator.getLanguage(avail_langs, context)
-
-        # Get the translation. Default is the source text itself.
-        if target_language is not None:
-            catalog_names = self._catalogs.get(target_language, [])
-        else:
-            catalog_names = []
-
-        for name in catalog_names:
-            catalog = super(TranslationDomain, self).__getitem__(name)
-            # TODO: handle msgid_plural
-            text = catalog.queryMessage(msgid)
-            if text is not None:
-                break
-        else:
-            # If nothing found, delegate to a translation server higher up the
-            # tree.
-            domain = zope.component.queryNextUtility(self, ITranslationDomain,
-                                                     self.domain)
-            if domain is not None:
-                # TODO: handle msgid_plural
-                return domain.translate(msgid, mapping, context,
-                                        target_language, default=default)
-            if default is None:
-                default = unicode(msgid)
-            # TODO: handle msgid_plural/default_plural
-            text = default
-
-        # Now we need to do the interpolation
-        return interpolate(text, mapping)
-
 
     def getMessageIds(self, filter='%'):
         'See `IWriteTranslationDomain`'
@@ -154,13 +112,6 @@ class TranslationDomain(BTreeContainer, SimpleTranslationDomain, Contained):
             if language not in self.getAllLanguages():
                 self.addLanguage(language)
 
-        catalog_name = self._catalogs[language][0]
-        catalog = self[catalog_name]
-        catalog.setMessage(msgid, msg, mod_time)
-
-
-    def updateMessage(self, msgid, msg, language, mod_time=None):
-        'See `IWriteTranslationDomain`'
         catalog_name = self._catalogs[language][0]
         catalog = self[catalog_name]
         catalog.setMessage(msgid, msg, mod_time)
